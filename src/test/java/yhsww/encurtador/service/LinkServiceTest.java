@@ -9,7 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.verification.VerificationMode;
+import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
+import yhsww.encurtador.repository.ClickRepository;
 import yhsww.encurtador.repository.LinkRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -20,8 +23,31 @@ public class LinkServiceTest {
     @Mock
     LinkRepository repository;
 
+    @Mock
+    ClickRepository clickRepository;
+
     @InjectMocks
     LinkService service;
+
+    @Test
+    void deveRegistrarClickQuandoLinkExiste() {
+
+        when(repository.buscarPorCodigo("abc123")).thenReturn(Optional.of(new Link("abc123", "https://example.com")));
+
+        service.acessar("abc123");
+
+        verify(clickRepository).save(any(Click.class));
+    }
+
+    @Test
+    void naoDeveRegistrarClickQuandoLinkNaoExiste() {
+
+        when(repository.buscarPorCodigo("nada")).thenReturn(Optional.empty());
+
+        service.acessar("nada");
+
+        verify(clickRepository, never()).save(any(Click.class));
+    }
 
     @Test
     void deveGerarCodigoDeSeisCaracteres() {
@@ -50,7 +76,7 @@ public class LinkServiceTest {
 
         when(repository.buscarPorCodigo("xyz")).thenReturn(Optional.empty());
 
-        Optional<Link> resultado = service.buscar("xyz");
+        Optional<Link> resultado = service.acessar("xyz");
 
         assertThat(resultado).isEmpty();
 
@@ -62,7 +88,7 @@ public class LinkServiceTest {
         Link link = new Link("abc123", "https://example.com");
         when(repository.buscarPorCodigo("abc123")).thenReturn(Optional.of(link));
 
-        assertThat(service.buscar("abc123")).contains(link);
+        assertThat(service.acessar("abc123")).contains(link);
 
     }
 

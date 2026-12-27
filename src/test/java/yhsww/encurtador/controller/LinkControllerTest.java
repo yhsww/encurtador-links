@@ -32,7 +32,7 @@ public class LinkControllerTest {
     @Test //404
     void deveResponder404QuandoCodigoNaoExiste() throws Exception {
 
-        when(service.buscar("xyz")).thenReturn(Optional.empty());
+        when(service.acessar("xyz")).thenReturn(Optional.empty());
 
         mvc.perform(get("/xyz"))
                 .andExpect(status().isNotFound());
@@ -44,7 +44,7 @@ public class LinkControllerTest {
 
         Link link = new Link("abc123", "https://example.com");
 
-        when(service.buscar("abc123")).thenReturn(Optional.of(link));
+        when(service.acessar("abc123")).thenReturn(Optional.of(link));
 
         mvc.perform(get("/abc123"))
                 .andExpect(status().isFound())

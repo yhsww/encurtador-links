@@ -38,7 +38,7 @@ public class LinkController {
 
     @GetMapping("/{codigo}")
     public ResponseEntity<Void> redirecionar(@PathVariable String codigo) {
-        return service.buscar(codigo)
+        return service.acessar(codigo)
                 .map(link -> ResponseEntity.status(HttpStatus.FOUND)
                         .location(URI.create(link.getUrlOriginal()))
                         .<Void>build())

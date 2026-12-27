@@ -2,7 +2,9 @@ package yhsww.encurtador.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
+import yhsww.encurtador.repository.ClickRepository;
 import yhsww.encurtador.repository.LinkRepository;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +13,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class LinkService {
 
+    private final ClickRepository clickRepository;
     private final LinkRepository repository;
 
     public Link encurtar(String urlOriginal) {
@@ -22,6 +25,12 @@ public class LinkService {
         } while(!repository.salvar(link));
 
             return link;
+    }
+
+    public Optional<Link> acessar(String codigo) {
+        Optional<Link> link = repository.buscarPorCodigo(codigo);
+        link.ifPresent(l -> clickRepository.save(new Click(codigo)));
+        return link;
     }
 
     public Optional<Link> buscar(String codigo) {
