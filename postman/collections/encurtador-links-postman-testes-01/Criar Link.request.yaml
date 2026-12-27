@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:8080/links
+method: POST
+body:
+  type: json
+  content: '{"url":"https://example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("cria link (201)", () =>
+      pm.response.to.have.status(201));
+      pm.collectionVariables.set("codigo", pm.response.json().codigo);
+    language: text/javascript
+order: 1000

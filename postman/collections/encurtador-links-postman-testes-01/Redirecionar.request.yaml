@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8080/{{codigo}}
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("redireciona (302)", () => pm.response.to.have.status(302));
+
+      pm.test("vai para a URL original", () =>
+          pm.expect(pm.response.headers.get("Location")).to.eql("https://example.com"));
+    language: text/javascript
+order: 2000

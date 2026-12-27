@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:8080/links
+method: POST
+body:
+  type: json
+  content: '{"url": ""}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("recusa a URL (400)", () => 
+      pm.response.to.have.status(400));
+    language: text/javascript
+order: 5000

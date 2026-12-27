@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import yhsww.encurtador.dto.EstatisticaResponse;
 import yhsww.encurtador.dto.LinkResponse;
 import yhsww.encurtador.dto.NovoLinkRequest;
 import yhsww.encurtador.model.Link;
@@ -34,6 +35,13 @@ public class LinkController {
 
         return ResponseEntity.created(urlCurta)
                 .body(new LinkResponse(link.getCodigo(), urlCurta.toString()));
+    }
+
+    @GetMapping("/links/{codigo}/stats")
+    public ResponseEntity<EstatisticaResponse> estatisticas(@PathVariable String codigo) {
+        return service.contarCliques(codigo)
+                .map(total -> ResponseEntity.ok(new EstatisticaResponse(codigo, total)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{codigo}")
