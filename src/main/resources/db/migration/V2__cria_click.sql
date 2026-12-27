@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS
+click(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo VARCHAR(10) NOT NULL REFERENCES link(codigo),
+    criado_em TIMESTAMP NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_click_codigo ON click(codigo);

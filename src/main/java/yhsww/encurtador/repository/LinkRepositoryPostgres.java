@@ -1,0 +1,23 @@
+package yhsww.encurtador.repository;
+
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+import yhsww.encurtador.model.Link;
+
+@Repository
+@RequiredArgsConstructor
+public class LinkRepositoryPostgres implements LinkRepository {
+
+    private final LinkJpaRepository jpa;
+
+    @Override
+    public boolean salvar(Link link) {
+        return jpa.inserirSeNovo(link.getCodigo(), link.getUrlOriginal()) == 1;
+    }
+
+    @Override
+    public Optional<Link> buscarPorCodigo(String codigo) {
+        return jpa.findById(codigo);
+    }
+}

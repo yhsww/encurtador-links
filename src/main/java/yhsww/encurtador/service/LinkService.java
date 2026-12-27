@@ -1,0 +1,34 @@
+package yhsww.encurtador.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import yhsww.encurtador.model.Link;
+import yhsww.encurtador.repository.LinkRepository;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class LinkService {
+
+    private final LinkRepository repository;
+
+    public Link encurtar(String urlOriginal) {
+
+        Link link;
+
+        do {
+            link = new Link(gerarCodigo(), urlOriginal);
+        } while(!repository.salvar(link));
+
+            return link;
+    }
+
+    public Optional<Link> buscar(String codigo) {
+        return repository.buscarPorCodigo(codigo);
+    }
+
+    private String gerarCodigo() {
+        return UUID.randomUUID().toString().substring(0, 6);
+    }
+}

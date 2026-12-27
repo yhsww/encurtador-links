@@ -1,0 +1,82 @@
+package yhsww.encurtador.controller;
+
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import org.springframework.http.MediaType;
+import java.util.Optional;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.lang.Exception;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import yhsww.encurtador.model.Link;
+import yhsww.encurtador.service.LinkService;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+
+import java.util.Optional;
+
+@WebMvcTest(LinkController.class) //aciona a camada web sem mexer no banco
+public class LinkControllerTest {
+
+    @Autowired
+    MockMvc mvc; //simular requests
+
+    @MockitoBean
+    LinkService service; //injetar serviços falsos dentro do spring
+
+    @Test //404
+    void deveResponder404QuandoCodigoNaoExiste() throws Exception {
+
+        when(service.buscar("xyz")).thenReturn(Optional.empty());
+
+        mvc.perform(get("/xyz"))
+                .andExpect(status().isNotFound());
+
+    }
+
+    @Test //302
+    void deveRedirecionarQuandoCodigoExiste() throws Exception {
+
+        Link link = new Link("abc123", "https://example.com");
+
+        when(service.buscar("abc123")).thenReturn(Optional.of(link));
+
+        mvc.perform(get("/abc123"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com"));
+
+    }
+
+    @Test //201
+    void deveResponder201AoCriarLink() throws Exception {
+
+        when(service.encurtar("https://example.com"))
+                .thenReturn(new Link("abc123", "https://example.com"));
+
+        mvc.perform(post("/links")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"https://example.com\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.codigo").value("abc123"));
+    }
+
+    @Test //400
+    void deveResponder400QuandoURLForInvalida() throws Exception {
+
+        mvc.perform(post("/links")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"banana\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service); //verifica se o @Valid barra caminhos invalidos sem mexer com service e banco
+
+    }
+
+
+
+}
