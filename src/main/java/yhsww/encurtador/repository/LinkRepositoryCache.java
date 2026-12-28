@@ -1,0 +1,76 @@
+package yhsww.encurtador.repository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Primary;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Repository;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import yhsww.encurtador.model.Link;
+import java.time.Duration;
+import java.util.Optional;
+
+@Slf4j
+@Primary
+@Repository
+@RequiredArgsConstructor
+public class LinkRepositoryCache implements LinkRepository {
+
+    private final LinkRepositoryPostgres banco;
+    private final StringRedisTemplate redis; //objeto pronto do spring pra conversar com o redis
+
+    @Override
+    public boolean salvar(Link link) {
+        return banco.salvar(link);
+    }
+
+    @Override
+    public Optional<Link> buscarPorCodigo(String codigo) {
+
+        String chave = "link:" + codigo;
+
+        String url = lerDoCache(chave);
+        if (url != null) {
+            return Optional.of(new Link(codigo, url)); //cache hit -> pega primeiro do cache
+        }
+
+        Optional<Link> link = banco.buscarPorCodigo(codigo); //cache miss -> cache expirou? corre pro postgres
+
+        //atualiza o cache por mais uma hora dps de expirar
+        link.ifPresent(l -> guardarNoCache(chave, l.getUrlOriginal()));
+
+        return link;
+    }
+
+    private String lerDoCache(String chave) {
+
+        try {
+
+            return redis.opsForValue().get(chave);
+
+        } catch (DataAccessException e) {
+
+            log.warn("Redis fora do ar na leitura: {}", e.getMessage());
+            return null;
+
+        }
+    }
+
+    private void guardarNoCache(String chave, String url) {
+
+        try {
+
+            redis.opsForValue().set(chave, url, Duration.ofHours(1));
+
+        } catch (DataAccessException e) {
+
+             log.warn("Redis fora do ar na gravação: {}", e.getMessage());
+
+        }
+    }
+
+
+
+    }
+
+
