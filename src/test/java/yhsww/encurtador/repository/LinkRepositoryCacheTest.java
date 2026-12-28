@@ -24,7 +24,36 @@ class LinkRepositoryCacheTest {
     @InjectMocks LinkRepositoryCache cache;
 
     @Test
+    void codigoInexistenteFicaGuardadoPorPoucoTempo() {//guardar codigo inexistente evita cache miss quando não deve
+
+        when(redis.opsForValue()).thenReturn(valores);
+
+        when(banco.buscarPorCodigo("nada"))
+                .thenReturn(Optional.empty());
+
+        cache.buscarPorCodigo("nada");
+
+        verify(valores).set("link:nada", "", Duration.ofMinutes(1));
+
+    }
+
+    @Test
+    void codigoInexistenteNoCacheNaoConsultaBanco() {
+
+        when(redis.opsForValue()).thenReturn(valores);
+        when(valores.get("link:nada")).thenReturn("");
+
+        Optional<Link> link = cache.buscarPorCodigo("nada");
+
+        assertThat(link).isEmpty();
+        verifyNoInteractions(banco);
+
+    }
+
+
+    @Test
     void cacheHitNaoConsultaOBanco() {
+
         when(redis.opsForValue()).thenReturn(valores);
         when(valores.get("link:abc")).thenReturn("https://example.com");
 

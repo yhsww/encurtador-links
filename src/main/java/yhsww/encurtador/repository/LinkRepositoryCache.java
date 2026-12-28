@@ -31,13 +31,21 @@ public class LinkRepositoryCache implements LinkRepository {
 
         String url = lerDoCache(chave);
         if (url != null) {
+            if(url.isEmpty()) {
+                return Optional.empty();
+            }
             return Optional.of(new Link(codigo, url)); //cache hit -> pega primeiro do cache
         }
 
         Optional<Link> link = banco.buscarPorCodigo(codigo); //cache miss -> cache expirou? corre pro postgres
 
         //atualiza o cache por mais uma hora dps de expirar
-        link.ifPresent(l -> guardarNoCache(chave, l.getUrlOriginal()));
+
+        if(link.isPresent()) {
+            guardarNoCache(chave, link.get().getUrlOriginal(), Duration.ofHours(1));
+        } else {
+            guardarNoCache(chave, "", Duration.ofMinutes(1));
+        }
 
         return link;
     }
@@ -56,11 +64,11 @@ public class LinkRepositoryCache implements LinkRepository {
         }
     }
 
-    private void guardarNoCache(String chave, String url) {
+    private void guardarNoCache(String chave, String url, Duration validade) {
 
         try {
 
-            redis.opsForValue().set(chave, url, Duration.ofHours(1));
+            redis.opsForValue().set(chave, url, validade);
 
         } catch (DataAccessException e) {
 
