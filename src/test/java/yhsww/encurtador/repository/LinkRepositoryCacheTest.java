@@ -55,4 +55,5 @@ class LinkRepositoryCacheTest {
 
         assertThat(link).isPresent();
     }
+
 }

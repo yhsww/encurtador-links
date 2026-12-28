@@ -3,6 +3,7 @@ package yhsww.encurtador.repository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.repository.LinkRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,10 @@ public class LinkRepositoryPostgresTest {
 
     @Autowired
     LinkRepository repository;
+
+    @Autowired
+    StringRedisTemplate redis;
+
     @Test
     void deveSalvarEBuscarUmLink() {
 
@@ -38,5 +43,21 @@ public class LinkRepositoryPostgresTest {
         assertThat(segundo).isFalse();
 
     }
+
+    @Test
+    void deveGuardarNoRedisDepoisDaPrimeiraBusca() {
+
+        repository.salvar(new Link("cache01", "https://example.com"));
+
+        assertThat(redis.hasKey("link:cache01")).isFalse();
+
+        repository.buscarPorCodigo("cache01");
+
+        assertThat(redis.opsForValue().get("link:cache01"))
+                .isEqualTo("https://example.com");
+
+    }
+
+
 
 }
