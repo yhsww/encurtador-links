@@ -1,19 +1,22 @@
 name: CI
 
-on: //dispara o workflow
+on: #dispara o workflow
   push:
     branches: [main]
   pull_request: 
-permissions: //limita oq o worflow pode fazer
+permissions: #limita oq o worflow pode fazer
   contents: read
 
 jobs:
   testes:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/setup-java@v6
-      with:
-        distribution: temurin
-        java-vrsion: '25'
-        cache: maven
-      run:./mvnw -B test
+      - uses: actions/checkout@v7 #baixar
+
+      - uses: actions/setup-java@v6 #instalar java
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - run: ./mvnw -B test #testar
