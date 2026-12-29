@@ -1,5 +1,8 @@
 package yhsww.encurtador.controller;
 
+import org.springframework.context.annotation.Import;
+import yhsww.encurtador.config.SegurancaConfig;
+
 import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@Import(SegurancaConfig.class)
 @WebMvcTest(UsuarioController.class)
 class UsuarioControllerTest {
 
