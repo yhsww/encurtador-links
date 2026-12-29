@@ -8,6 +8,8 @@ import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
 import org.springframework.beans.factory.annotation.Autowired;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatReflectiveOperationException;
+
 import org.springframework.context.annotation.Import;
 import yhsww.encurtador.TestcontainersConfig;
 
@@ -24,6 +26,19 @@ public class LinkRepositoryPostgresTest {
 
     @Autowired
     ClickRepository clickRepository;
+
+    @Test
+    void deveDevolverUrlNovaDepoisDeEditar() {
+        repository.salvar(new Link("edita01", "https://a.com"));
+        repository.buscarPorCodigo("edita01"); //guarda no cache
+
+        assertThat(repository.atualizar("edita01", "https://b.com")).isTrue();
+
+        assertThat(repository.buscarPorCodigo("edita01"))
+                .get()
+                .extracting(Link::getUrlOriginal)
+                .isEqualTo("https://b.com");
+    }
 
     @Test
     void deveExcluirLinkQueJaTemClique() {

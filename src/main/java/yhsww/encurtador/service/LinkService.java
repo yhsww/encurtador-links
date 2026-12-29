@@ -20,6 +20,10 @@ public class LinkService {
         return repository.excluir(codigo);
     }
 
+    public boolean atualizar(String codigo, String url) {
+        return repository.atualizar(codigo, url);
+    }
+
     public Link encurtar(String urlOriginal) {
 
         Link link;

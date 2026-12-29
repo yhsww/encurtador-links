@@ -24,6 +24,15 @@ class LinkRepositoryCacheTest {
     @InjectMocks LinkRepositoryCache cache;
 
     @Test
+    void atualizarMudaNoBancoEApagaNoCache() {
+
+        when(banco.atualizar("abc", "https://a.com")).thenReturn(true);
+
+        assertThat(cache.atualizar("abc", "https://a.com")).isTrue();
+        verify(redis).delete("link:abc");
+    }
+
+    @Test
     void excluirApagaDoCacheEDoBanco() {
 
         when(banco.excluir("abc")).thenReturn(true);

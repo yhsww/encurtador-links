@@ -12,6 +12,11 @@ public class LinkRepositoryPostgres implements LinkRepository {
     private final LinkJpaRepository jpa;
 
     @Override
+    public boolean atualizar(String codigo, String url) {
+        return jpa.atualizarUrl(codigo, url) == 1;
+    }
+
+    @Override
     public boolean salvar(Link link) {
         return jpa.inserirSeNovo(link.getCodigo(), link.getUrlOriginal()) == 1;
     }
