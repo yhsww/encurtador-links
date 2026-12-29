@@ -28,6 +28,18 @@ public class LinkControllerTest {
     LinkService service; //injetar serviços falsos dentro do spring
 
     @Test
+    void deveResponder400QuandoURLNaoForHttp() throws Exception {
+
+        mvc.perform(post("/links")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"ftp://example.com/arquivo\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+
+    }
+
+    @Test
     void deveResponder204AoEditarLink() throws Exception {
 
         when(service.atualizar("abc123", "https://github.com")).thenReturn(true);
