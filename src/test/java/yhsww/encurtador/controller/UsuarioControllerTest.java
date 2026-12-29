@@ -1,0 +1,57 @@
+package yhsww.encurtador.controller;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import yhsww.encurtador.service.UsuarioService;
+
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(UsuarioController.class)
+class UsuarioControllerTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @MockitoBean
+    UsuarioService service;
+
+    private static final String VALIDO =
+            "{\"email\":\"teste@example.com\",\"senha\":\"senha-de-teste-123\"}";
+
+    @Test
+    void deveResponder201AoCadastrar() throws Exception {
+        when(service.cadastrar("teste@example.com", "senha-de-teste-123")).thenReturn(true);
+
+        mvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALIDO))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void deveResponder409QuandoEmailJaExiste() throws Exception {
+        when(service.cadastrar("teste@example.com", "senha-de-teste-123")).thenReturn(false);
+
+        mvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALIDO))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveResponder400QuandoSenhaForCurta() throws Exception {
+        mvc.perform(post("/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"teste@example.com\",\"senha\":\"123\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+}
