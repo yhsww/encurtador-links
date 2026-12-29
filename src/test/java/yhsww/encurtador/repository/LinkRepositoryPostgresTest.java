@@ -4,8 +4,8 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
-import yhsww.encurtador.repository.LinkRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import static org.assertj.core.api.Assertions.assertThat;
 import org.springframework.context.annotation.Import;
@@ -21,6 +21,23 @@ public class LinkRepositoryPostgresTest {
 
     @Autowired
     StringRedisTemplate redis;
+
+    @Autowired
+    ClickRepository clickRepository;
+
+    @Test
+    void deveExcluirLinkQueJaTemClique() {
+
+        repository.salvar(new Link("apaga01", "https://example.com"));
+        clickRepository.save(new Click("apaga01"));
+
+        boolean apagado = repository.excluir("apaga01");
+
+        assertThat(apagado).isTrue();
+        assertThat(repository.buscarPorCodigo("apaga01")).isEmpty();
+        assertThat(clickRepository.countByCodigo("apaga01")).isZero();
+
+    }
 
     @Test
     void deveSalvarEBuscarUmLink() {

@@ -6,6 +6,8 @@ import java.util.Optional;
 public interface LinkRepository {//define a interface que conversa com service
 
     boolean salvar(Link link);
+
     Optional<Link> buscarPorCodigo(String codigo);
 
+    boolean excluir(String codigo);
 }

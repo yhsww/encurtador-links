@@ -9,7 +9,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.verification.VerificationMode;
 import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.repository.ClickRepository;

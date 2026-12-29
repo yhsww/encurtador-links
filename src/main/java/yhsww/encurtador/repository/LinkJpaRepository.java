@@ -9,10 +9,15 @@ import yhsww.encurtador.model.Link;
 
 public interface LinkJpaRepository extends JpaRepository<Link, String> {//permite a comunicação entre a aplicação e o banco; tradutor
 
+    @Modifying //sinaliza que altera a tabela
+    @Transactional //grava tudo de uma vez ou não grava nada
+    @Query(value = "INSERT INTO link (codigo, url_original) VALUES (:codigo, :url) " //sql puro
+            + "ON CONFLICT (codigo) DO NOTHING", nativeQuery = true)
+    int inserirSeNovo(@Param("codigo") String codigo, @Param("url") String url); //1 == salvou novo, 0 == já existia
+
     @Modifying
     @Transactional
-    @Query(value = "INSERT INTO link (codigo, url_original) VALUES (:codigo, :url) "
-            + "ON CONFLICT (codigo) DO NOTHING", nativeQuery = true)
+    @Query(value = "DELETE FROM link WHERE codigo = :codigo", nativeQuery = true)
+    int apagar(@Param("codigo") String codigo); // 1 == apagou, 0 == apagou
 
-    int inserirSeNovo(@Param("codigo") String codigo, @Param("url") String url);
 }

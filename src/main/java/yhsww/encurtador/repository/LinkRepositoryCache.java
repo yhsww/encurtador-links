@@ -31,7 +31,7 @@ public class LinkRepositoryCache implements LinkRepository {
 
         String url = lerDoCache(chave);
         if (url != null) {
-            if(url.isEmpty()) {
+            if (url.isEmpty()) {
                 return Optional.empty();
             }
             return Optional.of(new Link(codigo, url)); //cache hit -> pega primeiro do cache
@@ -41,13 +41,34 @@ public class LinkRepositoryCache implements LinkRepository {
 
         //atualiza o cache por mais uma hora dps de expirar
 
-        if(link.isPresent()) {
+        if (link.isPresent()) {
             guardarNoCache(chave, link.get().getUrlOriginal(), Duration.ofHours(1));
         } else {
             guardarNoCache(chave, "", Duration.ofMinutes(1));
         }
 
         return link;
+
+    }
+
+    @Override
+    public boolean excluir(String codigo) {
+
+        boolean apagado = banco.excluir(codigo);
+        apagarDoCache("link:" + codigo);
+        return apagado;
+    }
+
+    private void apagarDoCache(String chave) {
+
+        try {
+            redis.delete(chave);
+
+        } catch(DataAccessException e) {
+
+            log.warn("Redis fora do ar na exclusão: {}", e.getMessage());
+
+        }
     }
 
     private String lerDoCache(String chave) {
@@ -76,9 +97,9 @@ public class LinkRepositoryCache implements LinkRepository {
 
         }
     }
+}
 
 
 
-    }
 
 
