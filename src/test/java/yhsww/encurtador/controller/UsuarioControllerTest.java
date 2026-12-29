@@ -1,13 +1,14 @@
 package yhsww.encurtador.controller;
 
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import yhsww.encurtador.service.UsuarioService;
-
+import java.util.Optional;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,6 +25,29 @@ class UsuarioControllerTest {
 
     private static final String VALIDO =
             "{\"email\":\"teste@example.com\",\"senha\":\"senha-de-teste-123\"}";
+
+    @Test
+    void deveResponder200ComTokenNoLogin() throws Exception {
+        when(service.autenticar("teste@example.com", "senha-de-teste-123"))
+                .thenReturn(Optional.of("token-falso"));
+
+        mvc.perform(post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALIDO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("token-falso"));
+    }
+
+    @Test
+    void deveResponder401QuandoCredenciaisErradas() throws Exception {
+        when(service.autenticar("teste@example.com", "senha-de-teste-123"))
+                .thenReturn(Optional.empty());
+
+        mvc.perform(post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALIDO))
+                .andExpect(status().isUnauthorized());
+    }
 
     @Test
     void deveResponder201AoCadastrar() throws Exception {
