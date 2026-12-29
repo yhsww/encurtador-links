@@ -1,5 +1,9 @@
 package yhsww.encurtador.controller;
 
+import org.springframework.context.annotation.Import;
+import yhsww.encurtador.config.SegurancaConfig;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,6 +22,7 @@ import yhsww.encurtador.service.LinkService;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import java.util.Optional;
 
+@Import(SegurancaConfig.class)
 @WebMvcTest(LinkController.class) //aciona a camada web sem mexer no banco
 public class LinkControllerTest {
 
@@ -28,9 +33,19 @@ public class LinkControllerTest {
     LinkService service; //injetar serviços falsos dentro do spring
 
     @Test
+    void deveResponder401AoCriarLinkSemToken() throws Exception {
+        mvc.perform(post("/links")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"https://example.com\"}"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void deveResponder400QuandoURLNaoForHttp() throws Exception {
 
-        mvc.perform(post("/links")
+        mvc.perform(post("/links").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"ftp://example.com/arquivo\"}"))
                 .andExpect(status().isBadRequest());
@@ -44,7 +59,7 @@ public class LinkControllerTest {
 
         when(service.atualizar("abc123", "https://github.com")).thenReturn(true);
 
-        mvc.perform(put("/links/abc123")
+        mvc.perform(put("/links/abc123").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"https://github.com\"}"))
                 .andExpect(status().isNoContent());
@@ -55,7 +70,7 @@ public class LinkControllerTest {
 
         when(service.atualizar("xyz", "https://github.com")).thenReturn(false);
 
-        mvc.perform(put("/links/xyz")
+        mvc.perform(put("/links/xyz").with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"https://github.com\"}"))
                 .andExpect(status().isNotFound());
@@ -66,7 +81,7 @@ public class LinkControllerTest {
 
         when(service.excluir("abc123")).thenReturn(true);
 
-        mvc.perform(delete("/links/abc123"))
+        mvc.perform(delete("/links/abc123").with(jwt()))
                 .andExpect(status().isNoContent());
     }
 
@@ -75,7 +90,7 @@ public class LinkControllerTest {
 
         when(service.excluir("xyz")).thenReturn(false);
 
-        mvc.perform(delete("/links/xyz"))
+        mvc.perform(delete("/links/xyz").with(jwt()))
                 .andExpect(status().isNotFound());
     }
 
@@ -108,7 +123,7 @@ public class LinkControllerTest {
         when(service.encurtar("https://example.com"))
                 .thenReturn(new Link("abc123", "https://example.com"));
 
-        mvc.perform(post("/links")
+        mvc.perform(post("/links").with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"https://example.com\"}"))
                 .andExpect(status().isCreated())
@@ -118,7 +133,7 @@ public class LinkControllerTest {
     @Test //400
     void deveResponder400QuandoURLForInvalida() throws Exception {
 
-        mvc.perform(post("/links")
+        mvc.perform(post("/links").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"banana\"}"))
                 .andExpect(status().isBadRequest());
