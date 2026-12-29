@@ -1,6 +1,7 @@
 package yhsww.encurtador.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,16 @@ import java.net.URI;
 public class LinkController {
 
     private final LinkService service;
+
+    @PutMapping("/links/{codigo}")
+    public ResponseEntity<Void> atualizar(@PathVariable String codigo, @Valid @RequestBody NovoLinkRequest dados) {
+
+        if (service.atualizar(codigo, dados.url())) {
+            return ResponseEntity.noContent().build(); //204
+        }
+
+        return ResponseEntity.notFound().build(); //404
+    }
 
     @DeleteMapping("/links/{codigo}")
     public ResponseEntity<Void> excluir(@PathVariable String codigo) {

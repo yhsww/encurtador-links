@@ -28,7 +28,29 @@ public class LinkControllerTest {
     LinkService service; //injetar serviços falsos dentro do spring
 
     @Test
-    void deveResponder204AoEXcluirLink() throws Exception {
+    void deveResponder204AoEditarLink() throws Exception {
+
+        when(service.atualizar("abc123", "https://github.com")).thenReturn(true);
+
+        mvc.perform(put("/links/abc123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"https://github.com\"}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deveResponder404AoEditarCodigoInexistente() throws Exception {
+
+        when(service.atualizar("xyz", "https://github.com")).thenReturn(false);
+
+        mvc.perform(put("/links/xyz")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"https://github.com\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deveResponder204AoExcluirLink() throws Exception {
 
         when(service.excluir("abc123")).thenReturn(true);
 
