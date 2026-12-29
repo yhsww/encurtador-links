@@ -1,12 +1,11 @@
 package yhsww.encurtador.controller;
 
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.http.MediaType;
 import java.util.Optional;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import java.lang.Exception;
 import org.junit.jupiter.api.Test;
@@ -17,7 +16,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.service.LinkService;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-
 import java.util.Optional;
 
 @WebMvcTest(LinkController.class) //aciona a camada web sem mexer no banco
@@ -28,6 +26,24 @@ public class LinkControllerTest {
 
     @MockitoBean
     LinkService service; //injetar serviços falsos dentro do spring
+
+    @Test
+    void deveResponder204AoEXcluirLink() throws Exception {
+
+        when(service.excluir("abc123")).thenReturn(true);
+
+        mvc.perform(delete("/links/abc123"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deveResponder404AoExcluirCodigoQueNaoExiste() throws Exception {
+
+        when(service.excluir("xyz")).thenReturn(false);
+
+        mvc.perform(delete("/links/xyz"))
+                .andExpect(status().isNotFound());
+    }
 
     @Test //404
     void deveResponder404QuandoCodigoNaoExiste() throws Exception {

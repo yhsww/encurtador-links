@@ -24,6 +24,17 @@ class LinkRepositoryCacheTest {
     @InjectMocks LinkRepositoryCache cache;
 
     @Test
+    void excluirApagaDoCacheEDoBanco() {
+
+        when(banco.excluir("abc")).thenReturn(true);
+
+        boolean apagado = cache.excluir("abc");
+
+        assertThat(apagado).isTrue();
+        verify(redis).delete("link:abc");
+    }
+
+    @Test
     void codigoInexistenteFicaGuardadoPorPoucoTempo() {//guardar codigo inexistente evita cache miss quando não deve
 
         when(redis.opsForValue()).thenReturn(valores);

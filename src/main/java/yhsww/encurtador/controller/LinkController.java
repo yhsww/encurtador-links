@@ -20,6 +20,16 @@ public class LinkController {
 
     private final LinkService service;
 
+    @DeleteMapping("/links/{codigo}")
+    public ResponseEntity<Void> excluir(@PathVariable String codigo) {
+
+        if (service.excluir(codigo)) {
+            return ResponseEntity.noContent().build(); //204
+        }
+
+        return ResponseEntity.notFound().build(); //404
+    }
+
     @PostMapping("/links")
     public ResponseEntity<LinkResponse> criar(@Valid @RequestBody NovoLinkRequest dados) {
 

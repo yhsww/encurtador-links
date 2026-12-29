@@ -16,6 +16,10 @@ public class LinkService {
     private final ClickRepository clickRepository;
     private final LinkRepository repository;
 
+    public boolean excluir(String codigo) {
+        return repository.excluir(codigo);
+    }
+
     public Link encurtar(String urlOriginal) {
 
         Link link;
@@ -45,4 +49,5 @@ public class LinkService {
     private String gerarCodigo() {
         return UUID.randomUUID().toString().substring(0, 6);
     }
+
 }
