@@ -52,17 +52,17 @@ public class LinkRepositoryCache implements LinkRepository {
     }
 
     @Override
-    public boolean atualizar(String codigo, String url) {
+    public boolean atualizar(String codigo, String url, Long usuarioId) {
 
-        boolean atualizado = banco.atualizar(codigo, url);
+        boolean atualizado = banco.atualizar(codigo, url, usuarioId);
         apagarDoCache("link:" + codigo); //melhor apagar do cache e fazer a busca direto no banco -> evita duplicação
         return atualizado;
     }
 
     @Override
-    public boolean excluir(String codigo) {
+    public boolean excluir(String codigo, Long usuarioId) {
 
-        boolean apagado = banco.excluir(codigo);
+        boolean apagado = banco.excluir(codigo, usuarioId);
         apagarDoCache("link:" + codigo);
         return apagado;
     }

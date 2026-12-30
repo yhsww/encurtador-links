@@ -17,12 +17,12 @@ public interface LinkJpaRepository extends JpaRepository<Link, String> {//permit
 
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM link WHERE codigo = :codigo", nativeQuery = true)
-    int apagar(@Param("codigo") String codigo); // 1 == apagou, 0 == não existia
+    @Query(value = "DELETE FROM link WHERE codigo = :codigo AND usuario_id = :usuarioId", nativeQuery = true)
+    int apagar(@Param("codigo") String codigo, @Param("usuarioId") Long usuarioId); // 1 == apagou, 0 == não existia
 
     @Modifying(clearAutomatically = true) //ignora as cópias antigas
     @Transactional
-    @Query(value = "UPDATE link SET url_original = :url WHERE codigo = :codigo", nativeQuery = true)
-    int atualizarUrl(@Param("codigo") String codigo, @Param("url") String url);
+    @Query(value = "UPDATE link SET url_original = :url WHERE codigo = :codigo AND usuario_id = :usuarioId", nativeQuery = true)
+    int atualizarUrl(@Param("codigo") String codigo, @Param("url") String url, @Param("usuarioId") Long usuarioId);
 
 }

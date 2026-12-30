@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatReflectiveOperationExcep
 
 import org.springframework.context.annotation.Import;
 import yhsww.encurtador.TestcontainersConfig;
+import yhsww.encurtador.model.Usuario;
 
 @SpringBootTest
 @Transactional
@@ -27,12 +28,35 @@ public class LinkRepositoryPostgresTest {
     @Autowired
     ClickRepository clickRepository;
 
+    @Autowired
+    UsuarioRepository usuarios;
+
+    private Long criarUsuario(String email) {
+        return usuarios.save(new Usuario(email, "hash")).getId();
+    }
+
+    @Test
+    void naoDeveEditarNemExcluirLinkDeOutraPessoa() {
+        Long dono = criarUsuario("dono@example.com");
+        Long outra = criarUsuario("outro@example.com");
+
+        repository.salvar(new Link("alheio1", "https://a.com", dono));
+
+        assertThat(repository.atualizar("alheio1", "https://b.com", outra)).isFalse();
+        assertThat(repository.excluir("alheio1", outra)).isFalse();
+        assertThat(repository.buscarPorCodigo("alheio1"))
+                .get()
+                .extracting(Link::getUrlOriginal)
+                .isEqualTo("https://a.com");
+    }
+
     @Test
     void deveDevolverUrlNovaDepoisDeEditar() {
-        repository.salvar(new Link("edita01", "https://a.com"));
+        Long dono = criarUsuario("dono-edita@example.com");
+        repository.salvar(new Link("edita01", "https://a.com", dono));
         repository.buscarPorCodigo("edita01"); //guarda no cache
 
-        assertThat(repository.atualizar("edita01", "https://b.com")).isTrue();
+        assertThat(repository.atualizar("edita01", "https://b.com", dono)).isTrue();
 
         assertThat(repository.buscarPorCodigo("edita01"))
                 .get()
@@ -42,16 +66,15 @@ public class LinkRepositoryPostgresTest {
 
     @Test
     void deveExcluirLinkQueJaTemClique() {
-
-        repository.salvar(new Link("apaga01", "https://example.com"));
+        Long dono = criarUsuario("dono-apaga@example.com");
+        repository.salvar(new Link("apaga01", "https://example.com", dono));
         clickRepository.save(new Click("apaga01"));
 
-        boolean apagado = repository.excluir("apaga01");
+        boolean apagado = repository.excluir("apaga01", dono);
 
         assertThat(apagado).isTrue();
         assertThat(repository.buscarPorCodigo("apaga01")).isEmpty();
         assertThat(clickRepository.countByCodigo("apaga01")).isZero();
-
     }
 
     @Test

@@ -1,6 +1,7 @@
 package yhsww.encurtador.controller;
 
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import yhsww.encurtador.config.SegurancaConfig;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
@@ -57,9 +58,9 @@ public class LinkControllerTest {
     @Test
     void deveResponder204AoEditarLink() throws Exception {
 
-        when(service.atualizar("abc123", "https://github.com")).thenReturn(true);
+        when(service.atualizar("abc123", "https://github.com", 1L)).thenReturn(true);
 
-        mvc.perform(put("/links/abc123").with(jwt())
+        mvc.perform(put("/links/abc123").with(usuario1())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"https://github.com\"}"))
                 .andExpect(status().isNoContent());
@@ -68,9 +69,9 @@ public class LinkControllerTest {
     @Test
     void deveResponder404AoEditarCodigoInexistente() throws Exception {
 
-        when(service.atualizar("xyz", "https://github.com")).thenReturn(false);
+        when(service.atualizar("xyz", "https://github.com", 1L)).thenReturn(false);
 
-        mvc.perform(put("/links/xyz").with(jwt())
+        mvc.perform(put("/links/xyz").with(usuario1())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"https://github.com\"}"))
                 .andExpect(status().isNotFound());
@@ -79,18 +80,18 @@ public class LinkControllerTest {
     @Test
     void deveResponder204AoExcluirLink() throws Exception {
 
-        when(service.excluir("abc123")).thenReturn(true);
+        when(service.excluir("abc123", 1L)).thenReturn(true);
 
-        mvc.perform(delete("/links/abc123").with(jwt()))
+        mvc.perform(delete("/links/abc123").with(usuario1()))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deveResponder404AoExcluirCodigoQueNaoExiste() throws Exception {
 
-        when(service.excluir("xyz")).thenReturn(false);
+        when(service.excluir("xyz", 1L)).thenReturn(false);
 
-        mvc.perform(delete("/links/xyz").with(jwt()))
+        mvc.perform(delete("/links/xyz").with(usuario1()))
                 .andExpect(status().isNotFound());
     }
 
@@ -142,6 +143,9 @@ public class LinkControllerTest {
 
     }
 
+    private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor usuario1() {
+        return jwt().jwt(token -> token.subject("1"));
+    }
 
 
 }

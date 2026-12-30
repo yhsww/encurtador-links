@@ -2,8 +2,10 @@ package yhsww.encurtador.repository;
 
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import yhsww.encurtador.model.Link;
+import yhsww.encurtador.model.Usuario;
 
 @Repository
 @RequiredArgsConstructor
@@ -12,8 +14,8 @@ public class LinkRepositoryPostgres implements LinkRepository {
     private final LinkJpaRepository jpa;
 
     @Override
-    public boolean atualizar(String codigo, String url) {
-        return jpa.atualizarUrl(codigo, url) == 1;
+    public boolean atualizar(String codigo, String url, Long usuarioId) {
+        return jpa.atualizarUrl(codigo, url, usuarioId) == 1;
     }
 
     @Override
@@ -28,8 +30,8 @@ public class LinkRepositoryPostgres implements LinkRepository {
     }
 
     @Override
-    public boolean excluir(String codigo) {
-        return jpa.apagar(codigo) == 1;
+    public boolean excluir(String codigo, Long usuarioId) {
+        return jpa.apagar(codigo, usuarioId) == 1;
     }
 
 

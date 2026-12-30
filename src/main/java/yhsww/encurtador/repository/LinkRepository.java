@@ -5,11 +5,11 @@ import java.util.Optional;
 
 public interface LinkRepository {//define a interface que conversa com service
 
-    boolean atualizar(String codigo, String url);
+    boolean atualizar(String codigo, String url, Long usuarioId);
 
     boolean salvar(Link link);
 
     Optional<Link> buscarPorCodigo(String codigo);
 
-    boolean excluir(String codigo);
+    boolean excluir(String codigo, Long usuarioId);
 }
