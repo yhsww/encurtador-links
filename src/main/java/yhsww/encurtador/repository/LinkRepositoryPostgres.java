@@ -18,7 +18,8 @@ public class LinkRepositoryPostgres implements LinkRepository {
 
     @Override
     public boolean salvar(Link link) {
-        return jpa.inserirSeNovo(link.getCodigo(), link.getUrlOriginal()) == 1;
+        return jpa.inserirSeNovo(
+                link.getCodigo(), link.getUrlOriginal(), link.getUsuarioId()) == 1;
     }
 
     @Override

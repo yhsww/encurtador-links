@@ -120,14 +120,14 @@ public class LinkControllerTest {
     @Test //201
     void deveResponder201AoCriarLink() throws Exception {
 
-        when(service.encurtar("https://example.com"))
+        when(service.encurtar("https://example.com", 1L))
                 .thenReturn(new Link("abc123", "https://example.com"));
 
-        mvc.perform(post("/links").with(jwt())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"url\":\"https://example.com\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.codigo").value("abc123"));
+        mvc.perform(post("/links").with(jwt().jwt(token -> token.subject("1")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"url\":\"https://example.com\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.codigo").value("abc123"));
     }
 
     @Test //400

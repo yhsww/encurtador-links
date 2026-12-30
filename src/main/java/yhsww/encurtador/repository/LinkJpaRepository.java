@@ -11,9 +11,9 @@ public interface LinkJpaRepository extends JpaRepository<Link, String> {//permit
 
     @Modifying //sinaliza que altera a tabela
     @Transactional //grava tudo de uma vez ou não grava nada
-    @Query(value = "INSERT INTO link (codigo, url_original) VALUES (:codigo, :url) " //sql puro
+    @Query(value = "INSERT INTO link (codigo, url_original, usuario_id) VALUES (:codigo, :url, :usuario_id) " //sql puro
             + "ON CONFLICT (codigo) DO NOTHING", nativeQuery = true)
-    int inserirSeNovo(@Param("codigo") String codigo, @Param("url") String url); //1 == salvou novo, 0 == já existia
+    int inserirSeNovo(@Param("codigo") String codigo, @Param("url") String url, @Param("usuario_id") Long usuarioId); //1 == salvou novo, 0 == já existia
 
     @Modifying
     @Transactional

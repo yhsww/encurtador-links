@@ -24,12 +24,12 @@ public class LinkService {
         return repository.atualizar(codigo, url);
     }
 
-    public Link encurtar(String urlOriginal) {
+    public Link encurtar(String urlOriginal, Long usuarioId) {
 
         Link link;
 
         do {
-            link = new Link(gerarCodigo(), urlOriginal);
+            link = new Link(gerarCodigo(), urlOriginal, usuarioId);
         } while(!repository.salvar(link));
 
             return link;
