@@ -25,4 +25,6 @@ public interface LinkJpaRepository extends JpaRepository<Link, String> {//permit
     @Query(value = "UPDATE link SET url_original = :url WHERE codigo = :codigo AND usuario_id = :usuarioId", nativeQuery = true)
     int atualizarUrl(@Param("codigo") String codigo, @Param("url") String url, @Param("usuarioId") Long usuarioId);
 
+    boolean existsByCodigoAndUsuarioId(String codigo, Long usuarioId);
+
 }

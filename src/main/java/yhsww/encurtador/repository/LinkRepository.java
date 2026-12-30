@@ -12,4 +12,7 @@ public interface LinkRepository {//define a interface que conversa com service
     Optional<Link> buscarPorCodigo(String codigo);
 
     boolean excluir(String codigo, Long usuarioId);
+
+    boolean pertence(String codigo, Long usuarioId);
+
 }

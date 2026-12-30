@@ -39,6 +39,26 @@ public class LinkServiceTest {
     }
 
     @Test
+    void deveContarCliquesDoProprioLink() {
+
+        when(repository.pertence("abc123", 1L)).thenReturn(true);
+
+        when(clickRepository.countByCodigo("abc123")).thenReturn(3L);
+
+        assertThat(service.contarCliques("abc123", 1L)).contains(3L);
+    }
+
+    @Test
+    void naoDeveContarCliquesDeLinkDeOutraPessoa() {
+
+        when(repository.pertence("abc", 1L)).thenReturn(false);
+
+        assertThat(service.contarCliques("abc", 1L)).isEmpty();
+
+        verifyNoInteractions(clickRepository);
+    }
+
+    @Test
     void naoDeveRegistrarClickQuandoLinkNaoExiste() {
 
         when(repository.buscarPorCodigo("nada")).thenReturn(Optional.empty());

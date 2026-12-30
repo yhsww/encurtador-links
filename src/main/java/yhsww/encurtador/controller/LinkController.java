@@ -61,8 +61,10 @@ public class LinkController {
     }
 
     @GetMapping("/links/{codigo}/stats")
-    public ResponseEntity<EstatisticaResponse> estatisticas(@PathVariable String codigo) {
-        return service.contarCliques(codigo)
+    public ResponseEntity<EstatisticaResponse> estatisticas(@PathVariable String codigo,
+                                                            @AuthenticationPrincipal Jwt token) {
+
+        return service.contarCliques(codigo, Long.valueOf(token.getSubject()))
                 .map(total -> ResponseEntity.ok(new EstatisticaResponse(codigo, total)))
                 .orElse(ResponseEntity.notFound().build());
     }

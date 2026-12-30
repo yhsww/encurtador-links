@@ -52,6 +52,12 @@ public class LinkRepositoryCache implements LinkRepository {
     }
 
     @Override
+    public boolean pertence(String codigo, Long usuarioId) {
+
+        return banco.pertence(codigo, usuarioId);
+    }
+
+    @Override
     public boolean atualizar(String codigo, String url, Long usuarioId) {
 
         boolean atualizado = banco.atualizar(codigo, url, usuarioId);

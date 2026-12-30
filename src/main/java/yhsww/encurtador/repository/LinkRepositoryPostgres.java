@@ -14,6 +14,11 @@ public class LinkRepositoryPostgres implements LinkRepository {
     private final LinkJpaRepository jpa;
 
     @Override
+    public boolean pertence(String codigo, Long usuarioId) {
+        return jpa.existsByCodigoAndUsuarioId(codigo, usuarioId);
+    }
+
+    @Override
     public boolean atualizar(String codigo, String url, Long usuarioId) {
         return jpa.atualizarUrl(codigo, url, usuarioId) == 1;
     }

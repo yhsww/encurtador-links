@@ -41,9 +41,13 @@ public class LinkService {
         return link;
     }
 
-    public Optional<Long> contarCliques(String codigo) {
-        return repository.buscarPorCodigo(codigo)
-                .map(link -> clickRepository.countByCodigo(codigo));
+    public Optional<Long> contarCliques(String codigo, Long usuarioId) {
+
+        if(!repository.pertence(codigo, usuarioId)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(clickRepository.countByCodigo(codigo));
     }
 
     public Optional<Link> buscar(String codigo) {
