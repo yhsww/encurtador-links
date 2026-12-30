@@ -16,12 +16,12 @@ public class LinkService {
     private final ClickRepository clickRepository;
     private final LinkRepository repository;
 
-    public boolean excluir(String codigo) {
-        return repository.excluir(codigo);
+    public boolean excluir(String codigo, Long usuarioId) {
+        return repository.excluir(codigo, usuarioId);
     }
 
-    public boolean atualizar(String codigo, String url) {
-        return repository.atualizar(codigo, url);
+    public boolean atualizar(String codigo, String url, Long usuarioId) {
+        return repository.atualizar(codigo, url, usuarioId);
     }
 
     public Link encurtar(String urlOriginal, Long usuarioId) {

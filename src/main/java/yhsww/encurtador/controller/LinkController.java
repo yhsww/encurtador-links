@@ -22,9 +22,11 @@ public class LinkController {
     private final LinkService service;
 
     @PutMapping("/links/{codigo}")
-    public ResponseEntity<Void> atualizar(@PathVariable String codigo, @Valid @RequestBody NovoLinkRequest dados) {
+    public ResponseEntity<Void> atualizar(@PathVariable String codigo, @Valid @RequestBody NovoLinkRequest dados,
+                                          @AuthenticationPrincipal Jwt token) {
 
-        if (service.atualizar(codigo, dados.url())) {
+        if (service.atualizar(codigo, dados.url(),
+            Long.valueOf(token.getSubject()))) {
             return ResponseEntity.noContent().build(); //204
         }
 
@@ -32,9 +34,9 @@ public class LinkController {
     }
 
     @DeleteMapping("/links/{codigo}")
-    public ResponseEntity<Void> excluir(@PathVariable String codigo) {
+    public ResponseEntity<Void> excluir(@PathVariable String codigo, @AuthenticationPrincipal Jwt token) {
 
-        if (service.excluir(codigo)) {
+        if (service.excluir(codigo, Long.valueOf(token.getSubject()))) {
             return ResponseEntity.noContent().build(); //204
         }
 

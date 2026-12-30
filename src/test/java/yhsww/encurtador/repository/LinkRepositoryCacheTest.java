@@ -26,18 +26,18 @@ class LinkRepositoryCacheTest {
     @Test
     void atualizarMudaNoBancoEApagaNoCache() {
 
-        when(banco.atualizar("abc", "https://a.com")).thenReturn(true);
+        when(banco.atualizar("abc", "https://a.com", 1L)).thenReturn(true);
 
-        assertThat(cache.atualizar("abc", "https://a.com")).isTrue();
+        assertThat(cache.atualizar("abc", "https://a.com", 1L)).isTrue();
         verify(redis).delete("link:abc");
     }
 
     @Test
     void excluirApagaDoCacheEDoBanco() {
 
-        when(banco.excluir("abc")).thenReturn(true);
+        when(banco.excluir("abc", 1L)).thenReturn(true);
 
-        boolean apagado = cache.excluir("abc");
+        boolean apagado = cache.excluir("abc", 1L);
 
         assertThat(apagado).isTrue();
         verify(redis).delete("link:abc");
