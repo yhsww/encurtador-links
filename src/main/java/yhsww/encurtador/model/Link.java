@@ -22,4 +22,11 @@ public class Link {
 
     @Column(name = "url_original", nullable = false, columnDefinition = "text")
     private String urlOriginal;
+
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
+    public Link(String codigo, String urlOriginal) {
+        this(codigo, urlOriginal, null);
+    }
 }

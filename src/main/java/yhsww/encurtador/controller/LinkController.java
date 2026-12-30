@@ -1,9 +1,10 @@
 package yhsww.encurtador.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import yhsww.encurtador.dto.EstatisticaResponse;
@@ -12,7 +13,6 @@ import yhsww.encurtador.dto.NovoLinkRequest;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.service.LinkService;
 import jakarta.validation.Valid;
-
 import java.net.URI;
 
 @RestController
@@ -42,9 +42,11 @@ public class LinkController {
     }
 
     @PostMapping("/links")
-    public ResponseEntity<LinkResponse> criar(@Valid @RequestBody NovoLinkRequest dados) {
+    public ResponseEntity<LinkResponse> criar(@Valid @RequestBody NovoLinkRequest dados,
+                                              @AuthenticationPrincipal Jwt token) {
 
-        Link link = service.encurtar(dados.url());
+        Long usuarioId = Long.valueOf(token.getSubject());
+        Link link = service.encurtar(dados.url(), usuarioId);
 
         URI urlCurta = ServletUriComponentsBuilder
                 .fromCurrentContextPath()

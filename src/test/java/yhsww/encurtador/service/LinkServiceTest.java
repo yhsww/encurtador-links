@@ -53,10 +53,11 @@ public class LinkServiceTest {
 
         when(repository.salvar(any())).thenReturn(true);
 
-        Link link = service.encurtar("https://example.com");
+        Link link = service.encurtar("https://example.com", 1L);
         assertThat(link.getCodigo()).hasSize(6);
 
         assertThat(link.getUrlOriginal()).isEqualTo("https://example.com");
+        assertThat(link.getUsuarioId()).isEqualTo(1L);
     }
 
     @Test
@@ -64,7 +65,7 @@ public class LinkServiceTest {
 
         when(repository.salvar(any())).thenReturn(false, true);
 
-        service.encurtar("https://example.com");
+        service.encurtar("https://example.com", 1L);
 
         verify(repository, times(2)).salvar(any()); //2 tentativas -> 1ª = false -> loop até dar true (2ª)
 
