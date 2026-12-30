@@ -3,8 +3,8 @@ package yhsww.encurtador.controller;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import yhsww.encurtador.config.SegurancaConfig;
+import java.util.List;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -32,6 +32,18 @@ public class LinkControllerTest {
 
     @MockitoBean
     LinkService service; //injetar serviços falsos dentro do spring
+
+    @Test
+    void deveListarSomenteOsLinksDeQuemEstaLogado() throws Exception {
+
+        when(service.listar(1L))
+                .thenReturn(List.of(new Link("abc123", "https://example.com", 1L)));
+
+        mvc.perform(get("/links").with(usuario1()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].codigo").value("abc123"))
+                .andExpect(jsonPath("$[0].urlOriginal").value("https://example.com"));
+    }
 
     @Test
     void deveResponder401AoCriarLinkSemToken() throws Exception {

@@ -1,5 +1,6 @@
 package yhsww.encurtador.repository;
 
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,11 @@ import yhsww.encurtador.model.Usuario;
 public class LinkRepositoryPostgres implements LinkRepository {
 
     private final LinkJpaRepository jpa;
+
+    @Override
+    public List<Link> listarDoUsuario(Long usuarioId) {
+        return jpa.listarDoUsuario(usuarioId);
+    }
 
     @Override
     public boolean pertence(String codigo, Long usuarioId) {

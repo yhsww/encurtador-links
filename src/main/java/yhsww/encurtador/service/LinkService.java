@@ -6,6 +6,7 @@ import yhsww.encurtador.model.Click;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.repository.ClickRepository;
 import yhsww.encurtador.repository.LinkRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +16,10 @@ public class LinkService {
 
     private final ClickRepository clickRepository;
     private final LinkRepository repository;
+
+    public List<Link> listar(Long usuarioId) {
+        return repository.listarDoUsuario(usuarioId);
+    }
 
     public boolean excluir(String codigo, Long usuarioId) {
         return repository.excluir(codigo, usuarioId);

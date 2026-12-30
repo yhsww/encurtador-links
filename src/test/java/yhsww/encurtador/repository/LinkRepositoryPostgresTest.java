@@ -51,6 +51,18 @@ public class LinkRepositoryPostgresTest {
     }
 
     @Test
+    void deveListarApenasOsLinksDoDono() {
+        Long dono = criarUsuario("dono-lista@example.com");
+        Long outra = criarUsuario("outra-lista@example.com");
+        repository.salvar(new Link("meu0001", "https://a.com", dono));
+        repository.salvar(new Link("alheio2", "https://b.com", outra));
+
+        assertThat(repository.listarDoUsuario(dono))
+                .extracting(Link::getCodigo)
+                .containsExactly("meu0001");
+    }
+
+    @Test
     void deveDevolverUrlNovaDepoisDeEditar() {
         Long dono = criarUsuario("dono-edita@example.com");
         repository.salvar(new Link("edita01", "https://a.com", dono));

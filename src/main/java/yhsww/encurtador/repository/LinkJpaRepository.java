@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 import yhsww.encurtador.model.Link;
 
+import java.util.List;
+
 public interface LinkJpaRepository extends JpaRepository<Link, String> {//permite a comunicação entre a aplicação e o banco; tradutor
 
     @Modifying //sinaliza que altera a tabela
@@ -26,5 +28,9 @@ public interface LinkJpaRepository extends JpaRepository<Link, String> {//permit
     int atualizarUrl(@Param("codigo") String codigo, @Param("url") String url, @Param("usuarioId") Long usuarioId);
 
     boolean existsByCodigoAndUsuarioId(String codigo, Long usuarioId);
+
+    @Query(value = "SELECT * FROM link WHERE usuario_id = :usuarioId ORDER BY criado_em DESC LIMIT 100", nativeQuery = true)
+    List<Link> listarDoUsuario(@Param("usuarioId") Long usuarioId);
+
 
 }
