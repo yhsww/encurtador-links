@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import yhsww.encurtador.service.LimiteService;
 import yhsww.encurtador.service.UsuarioService;
 import java.util.Optional;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -27,8 +28,23 @@ class UsuarioControllerTest {
     @MockitoBean
     UsuarioService service;
 
+    @MockitoBean
+    LimiteService limiteService;
+
     private static final String VALIDO =
             "{\"email\":\"teste@example.com\",\"senha\":\"senha-de-teste-123\"}";
+
+    @Test
+    void deveResponder429QuandoPassarDoLimite() throws Exception {
+        when(limiteService.passouDoLimite("limite:/login:127.0.0.1", 10)).thenReturn(true);
+
+        mvc.perform(post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALIDO))
+                .andExpect(status().isTooManyRequests());
+
+        verifyNoInteractions(service);
+    }
 
     @Test
     void deveResponder200ComTokenNoLogin() throws Exception {

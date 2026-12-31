@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import yhsww.encurtador.model.Link;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -18,6 +19,11 @@ public class LinkRepositoryCache implements LinkRepository {
 
     private final LinkRepositoryPostgres banco;
     private final StringRedisTemplate redis; //objeto pronto do spring pra conversar com o redis
+
+    @Override
+    public List<Link> listarDoUsuario(Long usuarioId) {
+        return banco.listarDoUsuario(usuarioId);
+    }
 
     @Override
     public boolean salvar(Link link) {
@@ -49,6 +55,12 @@ public class LinkRepositoryCache implements LinkRepository {
 
         return link;
 
+    }
+
+    @Override
+    public boolean pertence(String codigo, Long usuarioId) {
+
+        return banco.pertence(codigo, usuarioId);
     }
 
     @Override

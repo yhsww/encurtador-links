@@ -9,17 +9,30 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import yhsww.encurtador.dto.EstatisticaResponse;
 import yhsww.encurtador.dto.LinkResponse;
+import yhsww.encurtador.dto.MeuLinkResponse;
 import yhsww.encurtador.dto.NovoLinkRequest;
 import yhsww.encurtador.model.Link;
 import yhsww.encurtador.service.LinkService;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 public class LinkController {
 
     private final LinkService service;
+
+    @GetMapping("/links")
+    public List<MeuLinkResponse> listar(@AuthenticationPrincipal Jwt token) {
+
+        String base = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
+
+        return service.listar(Long.valueOf(token.getSubject())).stream()
+                .map(link -> new MeuLinkResponse(
+                        link.getCodigo(), base + "/" + link.getCodigo(), link.getUrlOriginal()))
+                .toList();
+    }
 
     @PutMapping("/links/{codigo}")
     public ResponseEntity<Void> atualizar(@PathVariable String codigo, @Valid @RequestBody NovoLinkRequest dados,
@@ -61,8 +74,10 @@ public class LinkController {
     }
 
     @GetMapping("/links/{codigo}/stats")
-    public ResponseEntity<EstatisticaResponse> estatisticas(@PathVariable String codigo) {
-        return service.contarCliques(codigo)
+    public ResponseEntity<EstatisticaResponse> estatisticas(@PathVariable String codigo,
+                                                            @AuthenticationPrincipal Jwt token) {
+
+        return service.contarCliques(codigo, Long.valueOf(token.getSubject()))
                 .map(total -> ResponseEntity.ok(new EstatisticaResponse(codigo, total)))
                 .orElse(ResponseEntity.notFound().build());
     }
