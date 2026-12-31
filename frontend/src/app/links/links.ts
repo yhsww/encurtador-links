@@ -20,6 +20,7 @@ export class Links {
   mensagem = signal('');
   editando = signal('');
   novaUrl = '';
+  copiado = signal('');
   cliques = signal<Record<string, number>>({});
 
   constructor() {
@@ -76,6 +77,10 @@ export class Links {
       next: (dados) => this.cliques.update((atual) => ({ ...atual, [codigo]: dados.cliques })),
       error: () => this.mensagem.set('Não foi possível buscar os cliques.'),
     });
+  }
+
+  copiar(link: Link) {
+    navigator.clipboard.writeText(link.urlCurta).then(() => this.copiado.set(link.codigo));
   }
 
   sair() {
