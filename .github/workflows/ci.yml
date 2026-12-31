@@ -10,6 +10,9 @@ permissions: #limita oq o worflow pode fazer
 jobs:
   testes:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v7 #baixar
 

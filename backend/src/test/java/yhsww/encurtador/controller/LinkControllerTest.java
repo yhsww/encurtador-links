@@ -40,10 +40,10 @@ public class LinkControllerTest {
     @Test
     void deveLiberarPreflightDaOrigemDoFront() throws Exception {
         mvc.perform(options("/links")
-                        .header("Origin", "http://localhost:5173")
+                        .header("Origin", "http://localhost:4200")
                         .header("Access-Control-Request-Method", "POST"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"));
     }
 
     @Test

@@ -1,0 +1,7 @@
+<form class="mt-6 flex max-w-sm flex-col gap-3" (ngSubmit)="entrar()">
+  <input class="rounded border p-2" type="email" name="email" placeholder="E-mail" [(ngModel)]="email" />
+  <input class="rounded border p-2" type="password" name="senha" placeholder="Senha" [(ngModel)]="senha" />
+  <button class="rounded bg-blue-600 p-2 text-white" type="submit">Entrar</button>
+  <button class="rounded border p-2" type="button" (click)="cadastrar()">Criar conta</button>
+  <p>{{ mensagem() }}</p>
+</form>

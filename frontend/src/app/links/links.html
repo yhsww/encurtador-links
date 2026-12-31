@@ -1,0 +1,38 @@
+<div class="mt-6 flex max-w-xl flex-col gap-4">
+  <form class="flex gap-2" (ngSubmit)="criar()">
+    <input class="flex-1 rounded border p-2" name="url" placeholder="https://..." [(ngModel)]="url" />
+    <button class="rounded bg-blue-600 px-4 text-white" type="submit">Encurtar</button>
+  </form>
+
+  <p>{{ mensagem() }}</p>
+
+  <ul class="flex flex-col gap-2">
+    @for (link of links(); track link.codigo) {
+    <li class="rounded border p-3">
+      <a class="text-blue-600 underline" [href]="link.urlCurta" target="_blank">{{ link.urlCurta }}</a>
+
+      @if (editando() === link.codigo) {
+      <form class="mt-2 flex gap-2" (ngSubmit)="salvar(link.codigo)">
+        <input class="flex-1 rounded border p-2" name="novaUrl" [(ngModel)]="novaUrl" />
+        <button class="rounded bg-blue-600 px-3 text-white" type="submit">Salvar</button>
+        <button class="rounded border px-3" type="button" (click)="editando.set('')">Cancelar</button>
+      </form>
+      } @else {
+      <p class="truncate text-sm text-gray-600">{{ link.urlOriginal }}</p>
+      <div class="mt-2 flex gap-4 text-sm underline">
+        <button type="button" (click)="editar(link)">Editar</button>
+        <button class="text-red-600" type="button" (click)="excluir(link.codigo)">Excluir</button>
+        <button type="button" (click)="verCliques(link.codigo)">Ver cliques</button>
+        @if (cliques()[link.codigo] !== undefined) {
+        <span>Cliques: {{ cliques()[link.codigo] }}</span>
+        }
+      </div>
+      }
+    </li>
+    } @empty {
+    <li class="text-gray-600">Nenhum link ainda.</li>
+    }
+  </ul>
+
+  <button class="self-start text-sm underline" type="button" (click)="sair()">Sair</button>
+</div>
