@@ -41,7 +41,7 @@ public class SegurancaConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(@Value(
-            "${app.cors.origem:http://localhost:5173}") String origem) {
+            "${app.cors.origem:http://localhost:4200}") String origem) {
 
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(origem));
