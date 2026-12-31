@@ -1,7 +1,18 @@
-<form class="mt-6 flex max-w-sm flex-col gap-3" (ngSubmit)="entrar()">
-  <input class="rounded border p-2" type="email" name="email" placeholder="E-mail" [(ngModel)]="email" />
-  <input class="rounded border p-2" type="password" name="senha" placeholder="Senha" [(ngModel)]="senha" />
-  <button class="rounded bg-blue-600 p-2 text-white" type="submit">Entrar</button>
-  <button class="rounded border p-2" type="button" (click)="cadastrar()">Criar conta</button>
-  <p>{{ mensagem() }}</p>
-</form>
+<main class="flex min-h-screen items-center justify-center p-4">
+  <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <h1 class="text-center text-2xl font-bold text-indigo-600">Encurtador de links</h1>
+
+    <form class="mt-8 flex flex-col gap-3" (ngSubmit)="entrar()">
+      <input class="rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+             type="email" name="email" placeholder="E-mail" aria-label="E-mail" [(ngModel)]="email" />
+      <input class="rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+             type="password" name="senha" placeholder="Senha" aria-label="Senha" [(ngModel)]="senha" />
+      <button class="rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700" type="submit">Entrar</button>
+      <button class="rounded-lg py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50" type="button" (click)="cadastrar()">Criar conta</button>
+    </form>
+
+    @if (mensagem()) {
+    <p class="mt-4 rounded-lg bg-slate-100 p-3 text-center text-sm" role="status">{{ mensagem() }}</p>
+    }
+  </div>
+</main>
