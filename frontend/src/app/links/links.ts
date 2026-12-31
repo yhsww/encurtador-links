@@ -18,6 +18,9 @@ export class Links {
   url = '';
   links = signal<Link[]>([]);
   mensagem = signal('');
+  editando = signal('');
+  novaUrl = '';
+  cliques = signal<Record<string, number>>({});
 
   constructor() {
     this.carregar();
@@ -26,7 +29,7 @@ export class Links {
   carregar() {
     this.service.listar().subscribe({
       next: (lista) => this.links.set(lista),
-      error: () => this.mensagem.set('Os links não puderam ser carregados.'),
+      error: () => this.mensagem.set('Não consegui carregar os links.'),
     });
   }
 
@@ -41,6 +44,40 @@ export class Links {
     });
   }
 
+  editar(link: Link) {
+    this.editando.set(link.codigo);
+    this.novaUrl = link.urlOriginal;
+  }
+
+  salvar(codigo: string) {
+    this.service.atualizar(codigo, this.novaUrl).subscribe({
+      next: () => {
+        this.editando.set('');
+        this.mensagem.set('');
+        this.carregar();
+      },
+      error: (erro: HttpErrorResponse) => this.mostrarErro(erro),
+    });
+  }
+
+  excluir(codigo: string) {
+    if (!confirm('Tem certeza que deseja excluir este link? Não dá para desfazer.')) {
+      return;
+    }
+
+    this.service.excluir(codigo).subscribe({
+      next: () => this.carregar(),
+      error: () => this.mensagem.set('Não foi possível excluir o link.'),
+    });
+  }
+
+  verCliques(codigo: string) {
+    this.service.estatisticas(codigo).subscribe({
+      next: (dados) => this.cliques.update((atual) => ({ ...atual, [codigo]: dados.cliques })),
+      error: () => this.mensagem.set('Não foi possível buscar os cliques.'),
+    });
+  }
+
   sair() {
     this.auth.sair();
     this.router.navigateByUrl('/');
@@ -51,6 +88,6 @@ export class Links {
       400: 'Digite um link que comece com http:// ou https://.',
       429: 'Muitas tentativas. Espere um minuto.',
     };
-    this.mensagem.set(mensagens[erro.status] ?? 'O link não pôde ser criado.');
+    this.mensagem.set(mensagens[erro.status] ?? 'Não foi possível salvar o link.');
   }
 }
