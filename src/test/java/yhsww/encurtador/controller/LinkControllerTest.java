@@ -34,6 +34,23 @@ public class LinkControllerTest {
     LinkService service; //injetar serviços falsos dentro do spring
 
     @Test
+    void deveLiberarPreflightDaOrigemDoFront() throws Exception {
+        mvc.perform(options("/links")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+    }
+
+    @Test
+    void deveRecusarPreflightDeOutraOrigem() throws Exception {
+        mvc.perform(options("/links")
+                        .header("Origin", "http://site-estranho.com")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void deveListarSomenteOsLinksDeQuemEstaLogado() throws Exception {
 
         when(service.listar(1L))

@@ -20,10 +20,14 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Configuration
 @SecurityScheme(name = "token", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
@@ -33,6 +37,20 @@ public class SegurancaConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(@Value(
+            "${app.cors.origem:http://localhost:5173}") String origem) {
+
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of(origem));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        fonte.registerCorsConfiguration("/**", config);
+        return fonte;
     }
 
     // assina o token no login
@@ -53,6 +71,7 @@ public class SegurancaConfig {
     @Bean
     public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
         return http
+                .cors(Customizer.withDefaults())
                 // CSRF é um site alheio usando o seu cookie de login; aqui não há cookie, o token vai no cabeçalho
                 .csrf(csrf -> csrf.disable())
                 // stateless: o servidor não guarda sessão, cada requisição traz o token
