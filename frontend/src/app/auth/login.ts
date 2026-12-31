@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -9,7 +10,9 @@ import { AuthService } from './auth';
   templateUrl: './login.html',
 })
 export class Login {
+
   private auth = inject(AuthService);
+  private router = inject(Router);
 
   email = '';
   senha = '';
@@ -17,7 +20,7 @@ export class Login {
 
   entrar() {
     this.auth.entrar(this.email, this.senha).subscribe({
-      next: () => this.mensagem.set('Você entrou!'),
+      next: () => this.router.navigateByUrl('/links'),
       error: (erro: HttpErrorResponse) => this.mostrarErro(erro),
     });
   }
