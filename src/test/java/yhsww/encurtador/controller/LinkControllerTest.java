@@ -19,6 +19,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import yhsww.encurtador.model.Link;
+import yhsww.encurtador.service.LimiteService;
 import yhsww.encurtador.service.LinkService;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import java.util.Optional;
@@ -32,6 +33,9 @@ public class LinkControllerTest {
 
     @MockitoBean
     LinkService service; //injetar serviços falsos dentro do spring
+
+    @MockitoBean
+    LimiteService limiteService;
 
     @Test
     void deveLiberarPreflightDaOrigemDoFront() throws Exception {
