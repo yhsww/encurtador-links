@@ -23,6 +23,11 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SERVER_FORWARD_HEADERS_STRATEGY: native
       SPRING_PROFILES_ACTIVE: prod
@@ -40,6 +45,11 @@ services:
         condition: service_healthy
   web:
     build: ./frontend
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "127.0.0.1:8000:80"
     depends_on:

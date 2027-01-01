@@ -9,7 +9,9 @@ import yhsww.encurtador.repository.LinkRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LinkService {
@@ -22,7 +24,14 @@ public class LinkService {
     }
 
     public boolean excluir(String codigo, Long usuarioId) {
-        return repository.excluir(codigo, usuarioId);
+
+        boolean excluido = repository.excluir(codigo, usuarioId);
+
+        if(excluido) {
+            log.info("Link excluído: codigo={} usuario={}", codigo, usuarioId);
+        }
+
+        return excluido;
     }
 
     public boolean atualizar(String codigo, String url, Long usuarioId) {
@@ -37,6 +46,7 @@ public class LinkService {
             link = new Link(gerarCodigo(), urlOriginal, usuarioId);
         } while(!repository.salvar(link));
 
+        log.info("Link criado: codigo={} usuario={}", link.getCodigo(), usuarioId);
             return link;
     }
 
