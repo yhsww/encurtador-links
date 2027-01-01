@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { tap } from 'rxjs';
 
-const API = 'http://localhost:8080';
+const API = '/api';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

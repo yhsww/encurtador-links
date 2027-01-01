@@ -24,6 +24,7 @@ services:
   backend:
     build: ./backend
     environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://db:5432/encurtador
       DB_USUARIO: encurtador
@@ -37,6 +38,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8000:80"
+    depends_on:
+      - backend
 volumes:
   dados-db:
