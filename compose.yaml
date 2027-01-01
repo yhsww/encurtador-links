@@ -1,0 +1,48 @@
+name: encurtador
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: encurtador
+      POSTGRES_USER: encurtador
+      POSTGRES_PASSWORD: ${DB_SENHA:?defina DB_SENHA no .env}
+    volumes:
+      - dados-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U encurtador -d encurtador"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/encurtador
+      DB_USUARIO: encurtador
+      DB_SENHA: ${DB_SENHA}
+      REDIS_HOST: redis
+      JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO no .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8000:80"
+    depends_on:
+      - backend
+volumes:
+  dados-db:

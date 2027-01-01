@@ -80,6 +80,7 @@ public class SegurancaConfig {
                 .authorizeHttpRequests(regras -> regras
                         .requestMatchers(HttpMethod.POST, "/usuarios", "/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers("/links", "/links/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/{codigo}").permitAll()
                         .anyRequest().authenticated())

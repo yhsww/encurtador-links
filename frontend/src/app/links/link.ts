@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
-const API = 'http://localhost:8080';
+const API = '/api';
 
 export interface Link {
   codigo: string;
