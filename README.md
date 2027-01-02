@@ -9,7 +9,7 @@ Encurtador com contas de usuário, contagem de cliques, cache e mensageria.
 - Criar, listar, editar e excluir os próprios links
 - Contagem de cliques
 - Cache no Redis e limite de requisições
-- Cliques via Kafka (opcional)
+- Cliques via Kafka 
 
 ## Tecnologias
 - **Back-end:** Java 21, Spring Boot, PostgreSQL, Flyway, Redis, Kafka
