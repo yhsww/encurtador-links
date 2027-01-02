@@ -1,6 +1,7 @@
 FROM node:22 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+ENV CYPRESS_INSTALL_BINARY=0
 RUN npm ci
 COPY . .
 RUN npx ng build
