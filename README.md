@@ -40,7 +40,7 @@ cd frontend && npm ci && npx cypress run   # com o Compose no ar
 ```
 
 ## Diagrama de arquitetura
-![Diagrama de arquitetura](arquitetura.excalidraw)
+[Arquivo editável do diagrama](docs/arquitetura.excalidraw)
 
 ## Decisões
 - **Cache:** se o Redis cair, a busca vai direto ao banco.
