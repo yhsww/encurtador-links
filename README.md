@@ -40,6 +40,8 @@ cd frontend && npm ci && npx cypress run   # com o Compose no ar
 ```
 
 ## Diagrama de arquitetura
+![Diagrama de arquitetura](docs/arquitetura.png)
+
 [Arquivo editável do diagrama](docs/arquitetura.excalidraw)
 
 ## Decisões
