@@ -39,8 +39,8 @@ cd backend && ./mvnw test          # precisa do Docker ligado
 cd frontend && npm ci && npx cypress run   # com o Compose no ar
 ```
 
-## Diagrama de classes
-![Diagrama de classes](docs/diagrama-classes.png)
+## Diagrama de arquitetura
+![Diagrama de arquitetura](arquitetura.excalidraw)
 
 ## Decisões
 - **Cache:** se o Redis cair, a busca vai direto ao banco.
