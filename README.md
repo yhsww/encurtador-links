@@ -3,7 +3,6 @@
 Encurtador com contas de usuário, contagem de cliques, cache e mensageria.
 
 **No ar:** https://encurtador-links-1-pkr9.onrender.com
-(plano gratuito: o primeiro acesso pode levar cerca de 1 minuto)
 
 ## Funcionalidades
 - Cadastro e login com JWT
