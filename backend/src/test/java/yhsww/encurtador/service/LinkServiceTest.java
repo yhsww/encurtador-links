@@ -20,6 +20,9 @@ public class LinkServiceTest {
     //ciclo básico de testes: preparar -> executar -> conferir
 
     @Mock
+    RegistroDeCliques registro;
+
+    @Mock
     LinkRepository repository;
 
     @Mock
@@ -35,7 +38,7 @@ public class LinkServiceTest {
 
         service.acessar("abc123");
 
-        verify(clickRepository).save(any(Click.class));
+        verify(registro).registrar("abc123");
     }
 
     @Test
